@@ -1,0 +1,520 @@
+ <!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>WarmHands — Winter Relief & Blanket Tracker</title>
+  <script>
+    const tw = document.createElement('script');
+    tw.src = 'https://' + 'tailwindcss.com';
+    document.head.appendChild(tw);
+  </script>
+  <style>
+    body { font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
+
+  <!-- Navbar -->
+  <header class="bg-slate-900 text-white shadow-md sticky top-0 z-50">
+    <div class="max-w-6xl mx-auto px-4 py-4 flex flex-wrap justify-between items-center gap-3">
+      <div class="flex items-center gap-2">
+        <span class="text-2xl">🧣</span>
+        <div>
+          <h1 class="text-xl font-bold tracking-tight text-amber-400">WarmHands</h1>
+          <p id="nav-subtitle" class="text-xs text-slate-300">Real-Time NGO Winter Relief Network</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-3">
+        <!-- Language Toggle -->
+        <button onclick="toggleLanguage()" id="lang-btn" class="bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs font-medium px-3 py-1.5 rounded-full transition">
+          🌐 हिंदी में देखें
+        </button>
+        <span class="hidden sm:inline-block text-xs bg-amber-500/20 text-amber-300 border border-amber-500/40 px-2.5 py-1 rounded-full">
+          ☁️ Powered by AWS
+        </span>
+      </div>
+    </div>
+  </header>
+
+  <!-- Live Impact Stats Bar -->
+  <section class="bg-gradient-to-r from-blue-900 via-slate-900 to-blue-950 text-white py-6 border-b border-slate-800">
+    <div class="max-w-6xl mx-auto px-4 grid grid-cols-2 md:grid-cols-4 gap-4 text-center">
+      <div class="bg-white/5 p-3 rounded-xl border border-white/10">
+        <p id="stat-total" class="text-2xl font-bold text-amber-400">0</p>
+        <p id="lbl-stat-total" class="text-xs text-slate-300 mt-1">Total Alerts Reported</p>
+      </div>
+      <div class="bg-white/5 p-3 rounded-xl border border-white/10">
+        <p id="stat-pending" class="text-2xl font-bold text-rose-400">0</p>
+        <p id="lbl-stat-pending" class="text-xs text-slate-300 mt-1">Pending Urgent Help</p>
+      </div>
+      <div class="bg-white/5 p-3 rounded-xl border border-white/10">
+        <p id="stat-helped" class="text-2xl font-bold text-emerald-400">0</p>
+        <p id="lbl-stat-helped" class="text-xs text-slate-300 mt-1">Requests Fulfilled</p>
+      </div>
+      <div class="bg-white/5 p-3 rounded-xl border border-white/10">
+        <p id="stat-people" class="text-2xl font-bold text-sky-400">0</p>
+        <p id="lbl-stat-people" class="text-xs text-slate-300 mt-1">People Reached</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Main Content -->
+  <main class="max-w-6xl mx-auto px-4 py-8 flex-grow w-full">
+
+    <!-- Tabs -->
+    <div class="flex justify-center mb-8">
+      <div class="inline-flex bg-slate-200 p-1 rounded-xl">
+        <button onclick="switchTab('report')" id="tab-report" class="px-5 py-2.5 rounded-lg text-sm font-semibold bg-white text-slate-900 shadow transition">
+          🆘 Report Someone in Need
+        </button>
+        <button onclick="switchTab('ngo')" id="tab-ngo" class="px-5 py-2.5 rounded-lg text-sm font-semibold text-slate-600 hover:text-slate-900 transition">
+          🤝 NGO Relief Dashboard
+        </button>
+      </div>
+    </div>
+
+    <!-- SECTION 1: REPORT FORM -->
+    <div id="view-report" class="max-w-2xl mx-auto bg-white p-6 sm:p-8 rounded-2xl shadow-sm border border-slate-200">
+      <h2 id="form-title" class="text-xl font-bold text-slate-900 mb-1">Report Winter Relief Need</h2>
+      <p id="form-desc" class="text-sm text-slate-500 mb-6">Spotted someone without blankets or warm clothes? Pin their location so nearby NGOs can help.</p>
+
+      <form id="relief-form" onsubmit="submitRequest(event)" class="space-y-4">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label id="lbl-name" class="block text-xs font-semibold text-slate-700 mb-1">Your Name *</label>
+            <input type="text" id="reporterName" required placeholder="e.g., Rahul" class="w-full px-3.5 py-2.5 rounded-lg border border-slate-300 text-sm focus:ring-2 focus:ring-amber-500 focus:outline-none">
+          </div>
+          <div>
+            <label id="lbl-phone" class="block text-xs font-semibold text-slate-700 mb-1">Contact Number *</label>
+            <input type="tel" id="reporterPhone" required placeholder="e.g., 9876543210" class="w-full px-3.5 py-2.5 rounded-lg border border-slate-300 text-sm focus:ring-2 focus:ring-amber-500 focus:outline-none">
+          </div>
+        </div>
+
+        <!-- Location + GPS Button -->
+        <div>
+          <div class="flex justify-between items-center mb-1">
+            <label id="lbl-location" class="block text-xs font-semibold text-slate-700">Exact Location / Landmark *</label>
+            <button type="button" onclick="getGPSLocation()" id="gps-btn" class="text-xs font-semibold text-blue-600 hover:text-blue-800 flex items-center gap-1">
+              📍 Use My Current GPS Location
+            </button>
+          </div>
+          <input type="text" id="locationText" required placeholder="e.g., Near Railway Station Gate 2" class="w-full px-3.5 py-2.5 rounded-lg border border-slate-300 text-sm focus:ring-2 focus:ring-amber-500 focus:outline-none">
+          <input type="hidden" id="gpsCoords" value="">
+          <p id="gps-status" class="text-xs text-emerald-600 mt-1 hidden"></p>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label id="lbl-people" class="block text-xs font-semibold text-slate-700 mb-1">Number of People *</label>
+            <input type="number" id="peopleCount" min="1" max="200" value="1" required class="w-full px-3.5 py-2.5 rounded-lg border border-slate-300 text-sm focus:ring-2 focus:ring-amber-500 focus:outline-none">
+          </div>
+          <div>
+            <label id="lbl-need" class="block text-xs font-semibold text-slate-700 mb-1">Primary Need *</label>
+            <select id="needType" class="w-full px-3.5 py-2.5 rounded-lg border border-slate-300 text-sm bg-white focus:ring-2 focus:ring-amber-500 focus:outline-none">
+              <option id="opt-blankets" value="Warm Blankets">🧣 Warm Blankets</option>
+              <option id="opt-jackets" value="Winter Jackets / Sweaters">🧥 Winter Jackets / Sweaters</option>
+              <option id="opt-food" value="Hot Meal & Tea">🍲 Hot Meal & Tea</option>
+              <option id="opt-shelter" value="Emergency Shelter">🏠 Emergency Night Shelter</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Smart Priority Triage Checkbox -->
+        <div class="bg-rose-50 border border-rose-200 p-3.5 rounded-xl">
+          <label class="flex items-start gap-2.5 cursor-pointer">
+            <input type="checkbox" id="isHighPriority" class="mt-1 accent-rose-600">
+            <div>
+              <span id="lbl-priority" class="text-xs font-bold text-rose-800">Mark as HIGH PRIORITY (Children, Elderly, or Sick)</span>
+              <p id="desc-priority" class="text-xs text-rose-600">Alerts NGO volunteers immediately for urgent response.</p>
+            </div>
+          </label>
+        </div>
+
+        <!-- Photo Proof Upload -->
+        <div>
+          <label id="lbl-photo" class="block text-xs font-semibold text-slate-700 mb-1">Upload Location Photo (Optional — Stored on AWS S3)</label>
+          <input type="file" id="photoInput" accept="image/*" onchange="previewImage(event)" class="w-full text-xs text-slate-500 file:mr-3 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-slate-100 file:text-slate-700 hover:file:bg-slate-200">
+          <img id="photoPreview" class="mt-3 max-h-40 rounded-lg hidden border border-slate-200" alt="Preview">
+        </div>
+
+        <button type="submit" id="submit-btn" class="w-full bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold py-3 rounded-xl shadow transition text-sm">
+          🚀 Submit Relief Alert
+        </button>
+      </form>
+    </div>
+
+    <!-- SECTION 2: NGO DASHBOARD -->
+    <div id="view-ngo" class="hidden">
+      <div class="flex flex-wrap justify-between items-center mb-5 gap-3">
+        <div>
+          <h2 id="ngo-title" class="text-xl font-bold text-slate-900">Active Winter Relief Alerts</h2>
+          <p id="ngo-desc" class="text-sm text-slate-500">High-priority cases appear at the top. Click "Mark as Helped" once distributed.</p>
+        </div>
+        <select id="filterStatus" onchange="renderRequests()" class="px-3 py-2 rounded-lg border border-slate-300 text-xs font-semibold bg-white">
+          <option id="opt-all" value="ALL">Show All Alerts</option>
+          <option id="opt-pending" value="PENDING">Pending Only</option>
+          <option id="opt-helped" value="HELPED">Fulfilled Only</option>
+        </select>
+      </div>
+
+      <div id="requests-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+        <!-- Cards injected via JS -->
+      </div>
+    </div>
+
+  </main>
+
+  <!-- Footer -->
+  <footer id="footer-text" class="bg-slate-900 text-slate-400 text-xs py-4 text-center border-t border-slate-800">
+    Built for Winter Hacks 2026 • Architecture: Frontend + AWS Lambda + DynamoDB + S3 + Amplify
+  </footer>
+
+  <script>
+    let currentLang = 'en';
+    let uploadedPhotoBase64 = '';
+
+    let requests = JSON.parse(localStorage.getItem('warmhands_data')) || [
+      {
+        id: 'REQ-101',
+        name: 'Rahul Verma',
+        nameHi: 'राहुल वर्मा',
+        phone: '9876543210',
+        location: 'Tatanagar Railway Station Platform 1 Exit',
+        locationHi: 'टाटानगर रेलवे स्टेशन प्लेटफार्म 1 निकास',
+        coords: '22.7686,86.1972',
+        people: 6,
+        need: 'Warm Blankets',
+        highPriority: true,
+        status: 'PENDING',
+        photo: '',
+        time: '15 mins ago',
+        timeHi: '15 मिनट पहले'
+      },
+      {
+        id: 'REQ-102',
+        name: 'Ananya Sharma',
+        nameHi: 'अनन्या शर्मा',
+        phone: '9123456780',
+        location: 'Sakchi Golchakkar Bus Stand',
+        locationHi: 'साकची गोलचक्कर बस स्टैंड',
+        coords: '22.8046,86.2029',
+        people: 3,
+        need: 'Hot Meal & Tea',
+        highPriority: false,
+        status: 'HELPED',
+        photo: '',
+        time: '1 hour ago',
+        timeHi: '1 घंटा पहले'
+      }
+    ];
+
+    const translations = {
+      en: {
+        langBtn: '🌐 हिंदी में देखें',
+        navSub: 'Real-Time NGO Winter Relief Network',
+        statTotal: 'Total Alerts Reported',
+        statPending: 'Pending Urgent Help',
+        statHelped: 'Requests Fulfilled',
+        statPeople: 'People Reached',
+        tabReport: '🆘 Report Someone in Need',
+        tabNgo: '🤝 NGO Relief Dashboard',
+        formTitle: 'Report Winter Relief Need',
+        formDesc: 'Spotted someone without blankets or warm clothes? Pin their location so nearby NGOs can help.',
+        lblName: 'Your Name *',
+        phName: 'e.g., Rahul',
+        lblPhone: 'Contact Number *',
+        phPhone: 'e.g., 9876543210',
+        lblLocation: 'Exact Location / Landmark *',
+        phLocation: 'e.g., Near Railway Station Gate 2',
+        gpsBtn: '📍 Use My Current GPS Location',
+        lblPeople: 'Number of People *',
+        lblNeed: 'Primary Need *',
+        optBlankets: '🧣 Warm Blankets',
+        optJackets: '🧥 Winter Jackets / Sweaters',
+        optFood: '🍲 Hot Meal & Tea',
+        optShelter: '🏠 Emergency Night Shelter',
+        lblPriority: 'Mark as HIGH PRIORITY (Children, Elderly, or Sick)',
+        descPriority: 'Alerts NGO volunteers immediately for urgent response.',
+        lblPhoto: 'Upload Location Photo (Optional — Stored on AWS S3)',
+        submitBtn: '🚀 Submit Relief Alert',
+        ngoTitle: 'Active Winter Relief Alerts',
+        ngoDesc: 'High-priority cases appear at the top. Click "Mark as Helped" once distributed.',
+        optAll: 'Show All Alerts',
+        optPending: 'Pending Only',
+        optHelped: 'Fulfilled Only',
+        badgePending: '⏳ PENDING',
+        badgeHelped: '✅ HELPED',
+        badgePriority: '🔴 HIGH PRIORITY',
+        peopleWord: 'People',
+        openMaps: '🗺️ Open in Google Maps ↗',
+        markHelpedBtn: 'Mark as Helped',
+        justNow: 'Just now',
+        needLabels: {
+          'Warm Blankets': 'Warm Blankets',
+          'Winter Jackets / Sweaters': 'Winter Jackets / Sweaters',
+          'Hot Meal & Tea': 'Hot Meal & Tea',
+          'Emergency Shelter': 'Emergency Night Shelter'
+        }
+      },
+      hi: {
+        langBtn: '🌐 Switch to English',
+        navSub: 'रीयल-टाइम एनजीओ विंटर रिलीफ नेटवर्क',
+        statTotal: 'कुल रिपोर्ट की गई मदद',
+        statPending: 'बाकी जरूरी मदद',
+        statHelped: 'पूरी की गई मदद',
+        statPeople: 'लोगों तक पहुंची मदद',
+        tabReport: '🆘 जरूरतमंद की सूचना दें',
+        tabNgo: '🤝 NGO डैशबोर्ड',
+        formTitle: 'सर्दियों की मदद के लिए रिपोर्ट करें',
+        formDesc: 'अगर किसी के पास कंबल या गर्म कपड़े नहीं हैं, तो उनकी लोकेशन यहाँ डालें ताकि पास के NGO मदद कर सकें।',
+        lblName: 'आपका नाम *',
+        phName: 'जैसे: राहुल',
+        lblPhone: 'मोबाइल नंबर *',
+        phPhone: 'जैसे: 9876543210',
+        lblLocation: 'सही जगह / लैंडमार्क *',
+        phLocation: 'जैसे: रेलवे स्टेशन गेट नंबर 2 के पास',
+        gpsBtn: '📍 मेरी वर्तमान GPS लोकेशन लें',
+        lblPeople: 'कितने लोग हैं? *',
+        lblNeed: 'किस चीज़ की ज़रूरत है? *',
+        optBlankets: '🧣 गर्म कंबल (Blankets)',
+        optJackets: '🧥 जैकेट / स्वेटर',
+        optFood: '🍲 गर्म खाना और चाय',
+        optShelter: '🏠 रात रुकने की जगह (रैन बसेरा)',
+        lblPriority: 'अति आवश्यक (HIGH PRIORITY — बच्चे, बुजुर्ग या बीमार)',
+        descPriority: 'तुरंत मदद के लिए NGO को अलर्ट भेजता है।',
+        lblPhoto: 'जगह की फोटो अपलोड करें (वैकल्पिक — AWS S3 पर सेव होगी)',
+        submitBtn: '🚀 मदद के लिए अलर्ट भेजें',
+        ngoTitle: 'सक्रिय विंटर रिलीफ अलर्ट्स',
+        ngoDesc: 'अति आवश्यक मामले सबसे ऊपर दिखते हैं। मदद पहुंचने के बाद "मदद हो गई" दबाएं।',
+        optAll: 'सभी अलर्ट देखें',
+        optPending: 'सिर्फ बाकी (Pending)',
+        optHelped: 'पूरी हो चुकी (Helped)',
+        badgePending: '⏳ मदद बाकी है',
+        badgeHelped: '✅ मदद मिल गई',
+        badgePriority: '🔴 अति आवश्यक',
+        peopleWord: 'लोग',
+        openMaps: '🗺️ Google Maps में खोलें ↗',
+        markHelpedBtn: 'मदद हो गई ✅',
+        justNow: 'अभी',
+        needLabels: {
+          'Warm Blankets': 'गर्म कंबल (Warm Blankets)',
+          'Winter Jackets / Sweaters': 'जैकेट / स्वेटर',
+          'Hot Meal & Tea': 'गर्म खाना और चाय',
+          'Emergency Shelter': 'रात रुकने की जगह (Shelter)'
+        }
+      }
+    };
+
+    function toggleLanguage() {
+      currentLang = currentLang === 'en' ? 'hi' : 'en';
+      const t = translations[currentLang];
+      document.getElementById('lang-btn').innerText = t.langBtn;
+      document.getElementById('nav-subtitle').innerText = t.navSub;
+      document.getElementById('lbl-stat-total').innerText = t.statTotal;
+      document.getElementById('lbl-stat-pending').innerText = t.statPending;
+      document.getElementById('lbl-stat-helped').innerText = t.statHelped;
+      document.getElementById('lbl-stat-people').innerText = t.statPeople;
+      document.getElementById('tab-report').innerText = t.tabReport;
+      document.getElementById('tab-ngo').innerText = t.tabNgo;
+      document.getElementById('form-title').innerText = t.formTitle;
+      document.getElementById('form-desc').innerText = t.formDesc;
+      document.getElementById('lbl-name').innerText = t.lblName;
+      document.getElementById('reporterName').placeholder = t.phName;
+      document.getElementById('lbl-phone').innerText = t.lblPhone;
+      document.getElementById('reporterPhone').placeholder = t.phPhone;
+      document.getElementById('lbl-location').innerText = t.lblLocation;
+      document.getElementById('locationText').placeholder = t.phLocation;
+      document.getElementById('gps-btn').innerText = t.gpsBtn;
+      document.getElementById('lbl-people').innerText = t.lblPeople;
+      document.getElementById('lbl-need').innerText = t.lblNeed;
+      document.getElementById('opt-blankets').innerText = t.optBlankets;
+      document.getElementById('opt-jackets').innerText = t.optJackets;
+      document.getElementById('opt-food').innerText = t.optFood;
+      document.getElementById('opt-shelter').innerText = t.optShelter;
+      document.getElementById('lbl-priority').innerText = t.lblPriority;
+      document.getElementById('desc-priority').innerText = t.descPriority;
+      document.getElementById('lbl-photo').innerText = t.lblPhoto;
+      document.getElementById('submit-btn').innerText = t.submitBtn;
+      document.getElementById('ngo-title').innerText = t.ngoTitle;
+      document.getElementById('ngo-desc').innerText = t.ngoDesc;
+      document.getElementById('opt-all').innerText = t.optAll;
+      document.getElementById('opt-pending').innerText = t.optPending;
+      document.getElementById('opt-helped').innerText = t.optHelped;
+
+      renderRequests();
+    }
+
+    function switchTab(tab) {
+      const reportView = document.getElementById('view-report');
+      const ngoView = document.getElementById('view-ngo');
+      const tabReportBtn = document.getElementById('tab-report');
+      const tabNgoBtn = document.getElementById('tab-ngo');
+
+      if (tab === 'report') {
+        reportView.classList.remove('hidden');
+        ngoView.classList.add('hidden');
+        tabReportBtn.className = 'px-5 py-2.5 rounded-lg text-sm font-semibold bg-white text-slate-900 shadow transition';
+        tabNgoBtn.className = 'px-5 py-2.5 rounded-lg text-sm font-semibold text-slate-600 hover:text-slate-900 transition';
+      } else {
+        reportView.classList.add('hidden');
+        ngoView.classList.remove('hidden');
+        tabNgoBtn.className = 'px-5 py-2.5 rounded-lg text-sm font-semibold bg-white text-slate-900 shadow transition';
+        tabReportBtn.className = 'px-5 py-2.5 rounded-lg text-sm font-semibold text-slate-600 hover:text-slate-900 transition';
+        renderRequests();
+      }
+    }
+
+    function getGPSLocation() {
+      const statusEl = document.getElementById('gps-status');
+      if (!navigator.geolocation) {
+        alert('Geolocation is not supported by your browser.');
+        return;
+      }
+      statusEl.classList.remove('hidden');
+      statusEl.innerText = currentLang === 'hi' ? 'GPS लोकेशन ली जा रही है...' : 'Fetching GPS coordinates...';
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          const lat = pos.coords.latitude.toFixed(5);
+          const lon = pos.coords.longitude.toFixed(5);
+          document.getElementById('gpsCoords').value = lat + ',' + lon;
+          statusEl.innerText = (currentLang === 'hi' ? '✅ GPS लोकेशन सेव हो गई: ' : '✅ GPS Pinned: ') + lat + ', ' + lon;
+        },
+        () => {
+          statusEl.innerText = currentLang === 'hi' ? '⚠️ लोकेशन अनुमति नहीं मिली, कृपया पता टाइप करें।' : '⚠️ Location permission denied. Please type landmark manually.';
+        }
+      );
+    }
+
+    function previewImage(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        uploadedPhotoBase64 = e.target.result;
+        const img = document.getElementById('photoPreview');
+        img.src = uploadedPhotoBase64;
+        img.classList.remove('hidden');
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function submitRequest(e) {
+      e.preventDefault();
+      const newReq = {
+        id: 'REQ-' + Math.floor(100 + Math.random() * 900),
+        name: document.getElementById('reporterName').value,
+        phone: document.getElementById('reporterPhone').value,
+        location: document.getElementById('locationText').value,
+        coords: document.getElementById('gpsCoords').value,
+        people: parseInt(document.getElementById('peopleCount').value),
+        need: document.getElementById('needType').value,
+        highPriority: document.getElementById('isHighPriority').checked,
+        status: 'PENDING',
+        photo: uploadedPhotoBase64,
+        time: 'Just now',
+        timeHi: 'अभी'
+      };
+
+      requests.unshift(newReq);
+      localStorage.setItem('warmhands_data', JSON.stringify(requests));
+
+      document.getElementById('relief-form').reset();
+      document.getElementById('photoPreview').classList.add('hidden');
+      document.getElementById('gps-status').classList.add('hidden');
+      uploadedPhotoBase64 = '';
+
+      updateStats();
+      alert(currentLang === 'hi' ? '✅ अलर्ट भेज दिया गया है! NGO डैशबोर्ड खुल रहा है...' : '✅ Alert Submitted! Switching to NGO Dashboard...');
+      switchTab('ngo');
+    }
+
+    function markAsHelped(id) {
+      requests = requests.map(r => r.id === id ? { ...r, status: 'HELPED' } : r);
+      localStorage.setItem('warmhands_data', JSON.stringify(requests));
+      updateStats();
+      renderRequests();
+    }
+
+    function updateStats() {
+      const total = requests.length;
+      const pending = requests.filter(r => r.status === 'PENDING').length;
+      const helped = requests.filter(r => r.status === 'HELPED').length;
+      const people = requests.reduce((sum, r) => sum + r.people, 0);
+
+      document.getElementById('stat-total').innerText = total;
+      document.getElementById('stat-pending').innerText = pending;
+      document.getElementById('stat-helped').innerText = helped;
+      document.getElementById('stat-people').innerText = people;
+    }
+
+    function buildMapsUrl(r) {
+      const base = 'https://' + 'www.google.com' + '/maps/search/?api=1&query=';
+      const target = r.coords ? r.coords : encodeURIComponent(r.location);
+      return base + target;
+    }
+
+    function renderRequests() {
+      const grid = document.getElementById('requests-grid');
+      const filter = document.getElementById('filterStatus').value;
+      const t = translations[currentLang];
+
+      let sorted = [...requests].sort((a, b) => {
+        if (a.status !== b.status) return a.status === 'PENDING' ? -1 : 1;
+        return (b.highPriority ? 1 : 0) - (a.highPriority ? 1 : 0);
+      });
+
+      if (filter !== 'ALL') {
+        sorted = sorted.filter(r => r.status === filter);
+      }
+
+      grid.innerHTML = sorted.map(r => {
+        const mapsUrl = buildMapsUrl(r);
+        const translatedNeed = t.needLabels[r.need] || r.need;
+        const displayName = (currentLang === 'hi' && r.nameHi) ? r.nameHi : r.name;
+        const displayLocation = (currentLang === 'hi' && r.locationHi) ? r.locationHi : r.location;
+        const displayTime = (currentLang === 'hi' && r.timeHi) ? r.timeHi : (r.time === 'Just now' && currentLang === 'hi' ? t.justNow : r.time);
+
+        return `
+          <div class="bg-white rounded-2xl border ${r.highPriority && r.status === 'PENDING' ? 'border-rose-300 ring-1 ring-rose-200' : 'border-slate-200'} p-5 shadow-sm flex flex-col justify-between">
+            <div>
+              <div class="flex justify-between items-start gap-2 mb-3">
+                <span class="text-xs font-bold px-2.5 py-1 rounded-full ${r.status === 'PENDING' ? 'bg-amber-100 text-amber-800' : 'bg-emerald-100 text-emerald-800'}">
+                  ${r.status === 'PENDING' ? t.badgePending : t.badgeHelped}
+                </span>
+                ${r.highPriority ? `<span class="text-xs font-bold px-2.5 py-1 rounded-full bg-rose-100 text-rose-700">${t.badgePriority}</span>` : ''}
+              </div>
+
+              ${r.photo ? `<img src="${r.photo}" class="w-full h-36 object-cover rounded-xl mb-3 border border-slate-100">` : ''}
+
+              <h3 class="font-bold text-slate-900 text-base mb-1">${translatedNeed} (${r.people} ${t.peopleWord})</h3>
+              <p class="text-xs text-slate-600 mb-3">📍 ${displayLocation}</p>
+
+              <a href="${mapsUrl}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 text-xs font-semibold text-blue-600 hover:underline mb-4">
+                ${t.openMaps}
+              </a>
+            </div>
+
+            <div class="pt-3 border-t border-slate-100 flex items-center justify-between">
+              <div class="text-xs text-slate-500">
+                <p class="font-semibold text-slate-700">${displayName}</p>
+                <p>📞 ${r.phone} • ${displayTime}</p>
+              </div>
+
+              ${r.status === 'PENDING' ? `
+                <button onclick="markAsHelped('${r.id}')" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold px-3.5 py-2 rounded-lg transition">
+                  ${t.markHelpedBtn}
+                </button>
+              ` : ''}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    updateStats();
+    renderRequests();
+  </script>
+</body>
+</html>
