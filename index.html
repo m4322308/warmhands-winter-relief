@@ -4,115 +4,405 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>WarmHands — Winter Relief & Blanket Tracker</title>
-  <script>
-    const tw = document.createElement('script');
-    tw.src = 'https://' + 'tailwindcss.com';
-    document.head.appendChild(tw);
-  </script>
   <style>
-    body { font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; }
+    :root {
+      --navy: #0f172a;
+      --navy-light: #1e293b;
+      --blue-grad: linear-gradient(135deg, #0f172a 0%, #1e3a8a 50%, #0f172a 100%);
+      --amber: #f59e0b;
+      --amber-hover: #d97706;
+      --emerald: #10b981;
+      --emerald-dark: #059669;
+      --rose: #f43f5e;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #e2e8f0;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, Roboto, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      line-height: 1.5;
+    }
+
+    /* Navbar */
+    header {
+      background: var(--navy);
+      color: #fff;
+      padding: 16px 24px;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+    }
+    .nav-container {
+      max-width: 1150px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand-icon {
+      font-size: 28px;
+      background: rgba(245, 158, 11, 0.15);
+      padding: 8px 12px;
+      border-radius: 12px;
+      border: 1px solid rgba(245, 158, 11, 0.3);
+    }
+    .brand h1 { font-size: 22px; font-weight: 800; color: var(--amber); letter-spacing: -0.5px; }
+    .brand p { font-size: 12px; color: #cbd5e1; }
+
+    .nav-actions { display: flex; align-items: center; gap: 10px; }
+    .btn-lang {
+      background: var(--navy-light);
+      color: #fff;
+      border: 1px solid #475569;
+      padding: 8px 16px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+    .btn-lang:hover { background: #334155; }
+    .aws-badge {
+      background: rgba(245, 158, 11, 0.15);
+      color: #fcd34d;
+      border: 1px solid rgba(245, 158, 11, 0.4);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    /* Stats Banner */
+    .stats-bar {
+      background: var(--blue-grad);
+      color: #fff;
+      padding: 28px 24px;
+      border-bottom: 1px solid #1e293b;
+    }
+    .stats-grid {
+      max-width: 1150px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 16px;
+    }
+    .stat-card {
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 16px;
+      padding: 18px;
+      text-align: center;
+      backdrop-filter: blur(6px);
+    }
+    .stat-num { font-size: 30px; font-weight: 800; }
+    .c-amber { color: #fbbf24; }
+    .c-rose { color: #fb7185; }
+    .c-emerald { color: #34d399; }
+    .c-sky { color: #38bdf8; }
+    .stat-label { font-size: 12px; color: #cbd5e1; margin-top: 4px; font-weight: 500; }
+
+    /* Main Container */
+    main {
+      max-width: 1150px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 32px 20px;
+      flex-grow: 1;
+    }
+
+    /* Tabs */
+    .tabs-wrapper { display: flex; justify-content: center; margin-bottom: 28px; }
+    .tabs {
+      background: #e2e8f0;
+      padding: 6px;
+      border-radius: 14px;
+      display: inline-flex;
+      gap: 6px;
+    }
+    .tab-btn {
+      border: none;
+      padding: 10px 22px;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      background: transparent;
+      color: #475569;
+      transition: 0.2s;
+    }
+    .tab-btn.active {
+      background: #fff;
+      color: var(--navy);
+      box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+    }
+
+    /* Form Box */
+    .form-card {
+      max-width: 680px;
+      margin: 0 auto;
+      background: var(--card);
+      padding: 32px;
+      border-radius: 20px;
+      border: 1px solid var(--border);
+      box-shadow: 0 10px 25px rgba(15, 23, 42, 0.05);
+    }
+    .form-card h2 { font-size: 22px; font-weight: 800; color: var(--navy); margin-bottom: 6px; }
+    .form-card > p { font-size: 14px; color: var(--muted); margin-bottom: 24px; }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+    .form-group { margin-bottom: 16px; }
+    label { display: block; font-size: 13px; font-weight: 700; color: #334155; margin-bottom: 6px; }
+    input[type="text"], input[type="tel"], input[type="number"], select {
+      width: 100%;
+      padding: 11px 14px;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 10px;
+      font-size: 14px;
+      color: var(--navy);
+      background: #fff;
+      transition: 0.2s;
+    }
+    input:focus, select:focus {
+      outline: none;
+      border-color: var(--amber);
+      box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.2);
+    }
+
+    .loc-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+    .gps-btn {
+      background: #eff6ff;
+      color: #1d4ed8;
+      border: 1px solid #bfdbfe;
+      padding: 5px 12px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .gps-btn:hover { background: #dbeafe; }
+
+    .priority-box {
+      background: #fff1f2;
+      border: 1.5px solid #fecdd3;
+      padding: 14px 16px;
+      border-radius: 12px;
+      margin-bottom: 18px;
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      cursor: pointer;
+    }
+    .priority-box input { margin-top: 4px; accent-color: var(--rose); width: 16px; height: 16px; }
+    .priority-title { font-size: 13px; font-weight: 800; color: #9f1239; }
+    .priority-desc { font-size: 12px; color: #e11d48; }
+
+    .submit-btn {
+      width: 100%;
+      background: var(--amber);
+      color: #0f172a;
+      border: none;
+      padding: 14px;
+      border-radius: 12px;
+      font-size: 15px;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(245, 158, 11, 0.35);
+      transition: 0.2s;
+    }
+    .submit-btn:hover { background: var(--amber-hover); transform: translateY(-1px); }
+
+    /* NGO Dashboard */
+    .dash-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 14px;
+      margin-bottom: 22px;
+    }
+    .dash-header h2 { font-size: 22px; font-weight: 800; color: var(--navy); }
+    .dash-header p { font-size: 13px; color: var(--muted); }
+    .dash-controls { display: flex; gap: 10px; flex-wrap: wrap; }
+    .dash-controls input, .dash-controls select { width: auto; min-width: 180px; }
+
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+      gap: 20px;
+    }
+    .alert-card {
+      background: #fff;
+      border-radius: 18px;
+      border: 1.5px solid var(--border);
+      padding: 20px;
+      box-shadow: 0 4px 14px rgba(0,0,0,0.04);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: 0.2s;
+    }
+    .alert-card:hover { transform: translateY(-3px); box-shadow: 0 10px 22px rgba(0,0,0,0.08); }
+    .alert-card.urgent { border-color: #fda4af; box-shadow: 0 4px 16px rgba(244, 63, 94, 0.12); }
+
+    .badges { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 12px; }
+    .badge { font-size: 11px; font-weight: 800; padding: 4px 10px; border-radius: 999px; }
+    .b-pending { background: #fef3c7; color: #92400e; }
+    .b-helped { background: #d1fae5; color: #065f46; }
+    .b-priority { background: #ffe4e6; color: #be123c; }
+
+    .card-img { width: 100%; height: 150px; object-fit: cover; border-radius: 12px; margin-bottom: 12px; }
+    .card-title { font-size: 17px; font-weight: 800; color: var(--navy); margin-bottom: 6px; }
+    .card-loc { font-size: 13px; color: #475569; margin-bottom: 12px; }
+    .map-link {
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 700;
+      color: #2563eb;
+      text-decoration: none;
+      background: #eff6ff;
+      padding: 6px 12px;
+      border-radius: 8px;
+      margin-bottom: 16px;
+    }
+    .map-link:hover { background: #dbeafe; }
+
+    .card-footer {
+      border-top: 1px solid #f1f5f9;
+      padding-top: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+    .reporter-info { font-size: 12px; color: var(--muted); }
+    .reporter-info strong { color: var(--navy); display: block; font-size: 13px; }
+    .help-btn {
+      background: var(--emerald);
+      color: #fff;
+      border: none;
+      padding: 8px 14px;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .help-btn:hover { background: var(--emerald-dark); }
+
+    footer {
+      background: var(--navy);
+      color: #94a3b8;
+      text-align: center;
+      font-size: 12px;
+      padding: 18px;
+      margin-top: 40px;
+    }
+    .hidden { display: none !important; }
   </style>
 </head>
-<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
+<body>
 
   <!-- Navbar -->
-  <header class="bg-slate-900 text-white shadow-md sticky top-0 z-50">
-    <div class="max-w-6xl mx-auto px-4 py-4 flex flex-wrap justify-between items-center gap-3">
-      <div class="flex items-center gap-2">
-        <span class="text-2xl">🧣</span>
+  <header>
+    <div class="nav-container">
+      <div class="brand">
+        <div class="brand-icon">🧣</div>
         <div>
-          <h1 class="text-xl font-bold tracking-tight text-amber-400">WarmHands</h1>
-          <p id="nav-subtitle" class="text-xs text-slate-300">Real-Time NGO Winter Relief Network</p>
+          <h1>WarmHands</h1>
+          <p id="nav-subtitle">Real-Time NGO Winter Relief Network</p>
         </div>
       </div>
-
-      <div class="flex items-center gap-3">
-        <!-- Language Toggle -->
-        <button onclick="toggleLanguage()" id="lang-btn" class="bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs font-medium px-3 py-1.5 rounded-full transition">
-          🌐 हिंदी में देखें
-        </button>
-        <span class="hidden sm:inline-block text-xs bg-amber-500/20 text-amber-300 border border-amber-500/40 px-2.5 py-1 rounded-full">
-          ☁️ Powered by AWS
-        </span>
+      <div class="nav-actions">
+        <button onclick="toggleLanguage()" id="lang-btn" class="btn-lang">🌐 हिंदी में देखें</button>
+        <span class="aws-badge">☁️ Powered by AWS</span>
       </div>
     </div>
   </header>
 
   <!-- Live Impact Stats Bar -->
-  <section class="bg-gradient-to-r from-blue-900 via-slate-900 to-blue-950 text-white py-6 border-b border-slate-800">
-    <div class="max-w-6xl mx-auto px-4 grid grid-cols-2 md:grid-cols-4 gap-4 text-center">
-      <div class="bg-white/5 p-3 rounded-xl border border-white/10">
-        <p id="stat-total" class="text-2xl font-bold text-amber-400">0</p>
-        <p id="lbl-stat-total" class="text-xs text-slate-300 mt-1">Total Alerts Reported</p>
+  <section class="stats-bar">
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div id="stat-total" class="stat-num c-amber">0</div>
+        <div id="lbl-stat-total" class="stat-label">Total Alerts Reported</div>
       </div>
-      <div class="bg-white/5 p-3 rounded-xl border border-white/10">
-        <p id="stat-pending" class="text-2xl font-bold text-rose-400">0</p>
-        <p id="lbl-stat-pending" class="text-xs text-slate-300 mt-1">Pending Urgent Help</p>
+      <div class="stat-card">
+        <div id="stat-pending" class="stat-num c-rose">0</div>
+        <div id="lbl-stat-pending" class="stat-label">Pending Urgent Help</div>
       </div>
-      <div class="bg-white/5 p-3 rounded-xl border border-white/10">
-        <p id="stat-helped" class="text-2xl font-bold text-emerald-400">0</p>
-        <p id="lbl-stat-helped" class="text-xs text-slate-300 mt-1">Requests Fulfilled</p>
+      <div class="stat-card">
+        <div id="stat-helped" class="stat-num c-emerald">0</div>
+        <div id="lbl-stat-helped" class="stat-label">Requests Fulfilled</div>
       </div>
-      <div class="bg-white/5 p-3 rounded-xl border border-white/10">
-        <p id="stat-people" class="text-2xl font-bold text-sky-400">0</p>
-        <p id="lbl-stat-people" class="text-xs text-slate-300 mt-1">People Reached</p>
+      <div class="stat-card">
+        <div id="stat-people" class="stat-num c-sky">0</div>
+        <div id="lbl-stat-people" class="stat-label">People Reached</div>
       </div>
     </div>
   </section>
 
   <!-- Main Content -->
-  <main class="max-w-6xl mx-auto px-4 py-8 flex-grow w-full">
-
+  <main>
     <!-- Tabs -->
-    <div class="flex justify-center mb-8">
-      <div class="inline-flex bg-slate-200 p-1 rounded-xl">
-        <button onclick="switchTab('report')" id="tab-report" class="px-5 py-2.5 rounded-lg text-sm font-semibold bg-white text-slate-900 shadow transition">
-          🆘 Report Someone in Need
-        </button>
-        <button onclick="switchTab('ngo')" id="tab-ngo" class="px-5 py-2.5 rounded-lg text-sm font-semibold text-slate-600 hover:text-slate-900 transition">
-          🤝 NGO Relief Dashboard
-        </button>
+    <div class="tabs-wrapper">
+      <div class="tabs">
+        <button onclick="switchTab('report')" id="tab-report" class="tab-btn active">🆘 Report Someone in Need</button>
+        <button onclick="switchTab('ngo')" id="tab-ngo" class="tab-btn">🤝 NGO Relief Dashboard</button>
       </div>
     </div>
 
     <!-- SECTION 1: REPORT FORM -->
-    <div id="view-report" class="max-w-2xl mx-auto bg-white p-6 sm:p-8 rounded-2xl shadow-sm border border-slate-200">
-      <h2 id="form-title" class="text-xl font-bold text-slate-900 mb-1">Report Winter Relief Need</h2>
-      <p id="form-desc" class="text-sm text-slate-500 mb-6">Spotted someone without blankets or warm clothes? Pin their location so nearby NGOs can help.</p>
+    <div id="view-report" class="form-card">
+      <h2 id="form-title">Report Winter Relief Need</h2>
+      <p id="form-desc">Spotted someone without blankets or warm clothes? Pin their location so nearby NGOs can help.</p>
 
-      <form id="relief-form" onsubmit="submitRequest(event)" class="space-y-4">
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+      <form id="relief-form" onsubmit="submitRequest(event)">
+        <div class="form-row">
           <div>
-            <label id="lbl-name" class="block text-xs font-semibold text-slate-700 mb-1">Your Name *</label>
-            <input type="text" id="reporterName" required placeholder="e.g., Rahul" class="w-full px-3.5 py-2.5 rounded-lg border border-slate-300 text-sm focus:ring-2 focus:ring-amber-500 focus:outline-none">
+            <label id="lbl-name">Your Name *</label>
+            <input type="text" id="reporterName" required placeholder="e.g., Rahul">
           </div>
           <div>
-            <label id="lbl-phone" class="block text-xs font-semibold text-slate-700 mb-1">Contact Number *</label>
-            <input type="tel" id="reporterPhone" required placeholder="e.g., 9876543210" class="w-full px-3.5 py-2.5 rounded-lg border border-slate-300 text-sm focus:ring-2 focus:ring-amber-500 focus:outline-none">
+            <label id="lbl-phone">Contact Number *</label>
+            <input type="tel" id="reporterPhone" required placeholder="e.g., 9876543210">
           </div>
         </div>
 
-        <!-- Location + GPS Button -->
-        <div>
-          <div class="flex justify-between items-center mb-1">
-            <label id="lbl-location" class="block text-xs font-semibold text-slate-700">Exact Location / Landmark *</label>
-            <button type="button" onclick="getGPSLocation()" id="gps-btn" class="text-xs font-semibold text-blue-600 hover:text-blue-800 flex items-center gap-1">
-              📍 Use My Current GPS Location
-            </button>
+        <div class="form-group">
+          <div class="loc-header">
+            <label id="lbl-location" style="margin:0;">Exact Location / Landmark *</label>
+            <button type="button" onclick="getGPSLocation()" id="gps-btn" class="gps-btn">📍 Use My Current GPS Location</button>
           </div>
-          <input type="text" id="locationText" required placeholder="e.g., Near Railway Station Gate 2" class="w-full px-3.5 py-2.5 rounded-lg border border-slate-300 text-sm focus:ring-2 focus:ring-amber-500 focus:outline-none">
+          <input type="text" id="locationText" required placeholder="e.g., Near Railway Station Gate 2">
           <input type="hidden" id="gpsCoords" value="">
-          <p id="gps-status" class="text-xs text-emerald-600 mt-1 hidden"></p>
+          <p id="gps-status" style="font-size:12px; color:#059669; margin-top:6px; font-weight:600;" class="hidden"></p>
         </div>
 
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div class="form-row">
           <div>
-            <label id="lbl-people" class="block text-xs font-semibold text-slate-700 mb-1">Number of People *</label>
-            <input type="number" id="peopleCount" min="1" max="200" value="1" required class="w-full px-3.5 py-2.5 rounded-lg border border-slate-300 text-sm focus:ring-2 focus:ring-amber-500 focus:outline-none">
+            <label id="lbl-people">Number of People *</label>
+            <input type="number" id="peopleCount" min="1" max="200" value="1" required>
           </div>
           <div>
-            <label id="lbl-need" class="block text-xs font-semibold text-slate-700 mb-1">Primary Need *</label>
-            <select id="needType" class="w-full px-3.5 py-2.5 rounded-lg border border-slate-300 text-sm bg-white focus:ring-2 focus:ring-amber-500 focus:outline-none">
+            <label id="lbl-need">Primary Need *</label>
+            <select id="needType">
               <option id="opt-blankets" value="Warm Blankets">🧣 Warm Blankets</option>
               <option id="opt-jackets" value="Winter Jackets / Sweaters">🧥 Winter Jackets / Sweaters</option>
               <option id="opt-food" value="Hot Meal & Tea">🍲 Hot Meal & Tea</option>
@@ -121,54 +411,47 @@
           </div>
         </div>
 
-        <!-- Smart Priority Triage Checkbox -->
-        <div class="bg-rose-50 border border-rose-200 p-3.5 rounded-xl">
-          <label class="flex items-start gap-2.5 cursor-pointer">
-            <input type="checkbox" id="isHighPriority" class="mt-1 accent-rose-600">
-            <div>
-              <span id="lbl-priority" class="text-xs font-bold text-rose-800">Mark as HIGH PRIORITY (Children, Elderly, or Sick)</span>
-              <p id="desc-priority" class="text-xs text-rose-600">Alerts NGO volunteers immediately for urgent response.</p>
-            </div>
-          </label>
+        <label class="priority-box">
+          <input type="checkbox" id="isHighPriority">
+          <div>
+            <div id="lbl-priority" class="priority-title">Mark as HIGH PRIORITY (Children, Elderly, or Sick)</div>
+            <div id="desc-priority" class="priority-desc">Alerts NGO volunteers immediately for urgent response.</div>
+          </div>
+        </label>
+
+        <div class="form-group">
+          <label id="lbl-photo">Upload Location Photo (Optional — Stored on AWS S3)</label>
+          <input type="file" id="photoInput" accept="image/*" onchange="previewImage(event)" style="font-size:13px;">
+          <img id="photoPreview" style="margin-top:10px; max-height:150px; border-radius:10px; border:1px solid #cbd5e1;" class="hidden" alt="Preview">
         </div>
 
-        <!-- Photo Proof Upload -->
-        <div>
-          <label id="lbl-photo" class="block text-xs font-semibold text-slate-700 mb-1">Upload Location Photo (Optional — Stored on AWS S3)</label>
-          <input type="file" id="photoInput" accept="image/*" onchange="previewImage(event)" class="w-full text-xs text-slate-500 file:mr-3 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-slate-100 file:text-slate-700 hover:file:bg-slate-200">
-          <img id="photoPreview" class="mt-3 max-h-40 rounded-lg hidden border border-slate-200" alt="Preview">
-        </div>
-
-        <button type="submit" id="submit-btn" class="w-full bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold py-3 rounded-xl shadow transition text-sm">
-          🚀 Submit Relief Alert
-        </button>
+        <button type="submit" id="submit-btn" class="submit-btn">🚀 Submit Relief Alert</button>
       </form>
     </div>
 
     <!-- SECTION 2: NGO DASHBOARD -->
     <div id="view-ngo" class="hidden">
-      <div class="flex flex-wrap justify-between items-center mb-5 gap-3">
+      <div class="dash-header">
         <div>
-          <h2 id="ngo-title" class="text-xl font-bold text-slate-900">Active Winter Relief Alerts</h2>
-          <p id="ngo-desc" class="text-sm text-slate-500">High-priority cases appear at the top. Click "Mark as Helped" once distributed.</p>
+          <h2 id="ngo-title">Active Winter Relief Alerts</h2>
+          <p id="ngo-desc">High-priority cases appear at the top. Click "Mark as Helped" once distributed.</p>
         </div>
-        <select id="filterStatus" onchange="renderRequests()" class="px-3 py-2 rounded-lg border border-slate-300 text-xs font-semibold bg-white">
-          <option id="opt-all" value="ALL">Show All Alerts</option>
-          <option id="opt-pending" value="PENDING">Pending Only</option>
-          <option id="opt-helped" value="HELPED">Fulfilled Only</option>
-        </select>
+        <div class="dash-controls">
+          <input type="text" id="searchArea" oninput="renderRequests()" placeholder="🔍 Search area or need...">
+          <select id="filterStatus" onchange="renderRequests()">
+            <option id="opt-all" value="ALL">Show All Alerts</option>
+            <option id="opt-pending" value="PENDING">Pending Only</option>
+            <option id="opt-helped" value="HELPED">Fulfilled Only</option>
+          </select>
+        </div>
       </div>
 
-      <div id="requests-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-        <!-- Cards injected via JS -->
-      </div>
+      <div id="requests-grid" class="cards-grid"></div>
     </div>
-
   </main>
 
-  <!-- Footer -->
-  <footer id="footer-text" class="bg-slate-900 text-slate-400 text-xs py-4 text-center border-t border-slate-800">
-    Built for Winter Hacks 2026 • Architecture: Frontend + AWS Lambda + DynamoDB + S3 + Amplify
+  <footer>
+    Built for Winter Hacks 2026 • Cloud Architecture: Frontend + AWS Lambda + DynamoDB + S3 + Amplify
   </footer>
 
   <script>
@@ -241,6 +524,7 @@
         submitBtn: '🚀 Submit Relief Alert',
         ngoTitle: 'Active Winter Relief Alerts',
         ngoDesc: 'High-priority cases appear at the top. Click "Mark as Helped" once distributed.',
+        phSearch: '🔍 Search area or need...',
         optAll: 'Show All Alerts',
         optPending: 'Pending Only',
         optHelped: 'Fulfilled Only',
@@ -288,6 +572,7 @@
         submitBtn: '🚀 मदद के लिए अलर्ट भेजें',
         ngoTitle: 'सक्रिय विंटर रिलीफ अलर्ट्स',
         ngoDesc: 'अति आवश्यक मामले सबसे ऊपर दिखते हैं। मदद पहुंचने के बाद "मदद हो गई" दबाएं।',
+        phSearch: '🔍 इलाका या ज़रूरत खोजें...',
         optAll: 'सभी अलर्ट देखें',
         optPending: 'सिर्फ बाकी (Pending)',
         optHelped: 'पूरी हो चुकी (Helped)',
@@ -339,6 +624,7 @@
       document.getElementById('submit-btn').innerText = t.submitBtn;
       document.getElementById('ngo-title').innerText = t.ngoTitle;
       document.getElementById('ngo-desc').innerText = t.ngoDesc;
+      document.getElementById('searchArea').placeholder = t.phSearch;
       document.getElementById('opt-all').innerText = t.optAll;
       document.getElementById('opt-pending').innerText = t.optPending;
       document.getElementById('opt-helped').innerText = t.optHelped;
@@ -355,13 +641,13 @@
       if (tab === 'report') {
         reportView.classList.remove('hidden');
         ngoView.classList.add('hidden');
-        tabReportBtn.className = 'px-5 py-2.5 rounded-lg text-sm font-semibold bg-white text-slate-900 shadow transition';
-        tabNgoBtn.className = 'px-5 py-2.5 rounded-lg text-sm font-semibold text-slate-600 hover:text-slate-900 transition';
+        tabReportBtn.classList.add('active');
+        tabNgoBtn.classList.remove('active');
       } else {
         reportView.classList.add('hidden');
         ngoView.classList.remove('hidden');
-        tabNgoBtn.className = 'px-5 py-2.5 rounded-lg text-sm font-semibold bg-white text-slate-900 shadow transition';
-        tabReportBtn.className = 'px-5 py-2.5 rounded-lg text-sm font-semibold text-slate-600 hover:text-slate-900 transition';
+        tabNgoBtn.classList.add('active');
+        tabReportBtn.classList.remove('active');
         renderRequests();
       }
     }
@@ -458,6 +744,7 @@
     function renderRequests() {
       const grid = document.getElementById('requests-grid');
       const filter = document.getElementById('filterStatus').value;
+      const query = (document.getElementById('searchArea').value || '').toLowerCase();
       const t = translations[currentLang];
 
       let sorted = [...requests].sort((a, b) => {
@@ -468,6 +755,13 @@
       if (filter !== 'ALL') {
         sorted = sorted.filter(r => r.status === filter);
       }
+      if (query) {
+        sorted = sorted.filter(r =>
+          r.location.toLowerCase().includes(query) ||
+          r.need.toLowerCase().includes(query) ||
+          r.name.toLowerCase().includes(query)
+        );
+      }
 
       grid.innerHTML = sorted.map(r => {
         const mapsUrl = buildMapsUrl(r);
@@ -477,33 +771,33 @@
         const displayTime = (currentLang === 'hi' && r.timeHi) ? r.timeHi : (r.time === 'Just now' && currentLang === 'hi' ? t.justNow : r.time);
 
         return `
-          <div class="bg-white rounded-2xl border ${r.highPriority && r.status === 'PENDING' ? 'border-rose-300 ring-1 ring-rose-200' : 'border-slate-200'} p-5 shadow-sm flex flex-col justify-between">
+          <div class="alert-card ${r.highPriority && r.status === 'PENDING' ? 'urgent' : ''}">
             <div>
-              <div class="flex justify-between items-start gap-2 mb-3">
-                <span class="text-xs font-bold px-2.5 py-1 rounded-full ${r.status === 'PENDING' ? 'bg-amber-100 text-amber-800' : 'bg-emerald-100 text-emerald-800'}">
+              <div class="badges">
+                <span class="badge ${r.status === 'PENDING' ? 'b-pending' : 'b-helped'}">
                   ${r.status === 'PENDING' ? t.badgePending : t.badgeHelped}
                 </span>
-                ${r.highPriority ? `<span class="text-xs font-bold px-2.5 py-1 rounded-full bg-rose-100 text-rose-700">${t.badgePriority}</span>` : ''}
+                ${r.highPriority ? `<span class="badge b-priority">${t.badgePriority}</span>` : ''}
               </div>
 
-              ${r.photo ? `<img src="${r.photo}" class="w-full h-36 object-cover rounded-xl mb-3 border border-slate-100">` : ''}
+              ${r.photo ? `<img src="${r.photo}" class="card-img">` : ''}
 
-              <h3 class="font-bold text-slate-900 text-base mb-1">${translatedNeed} (${r.people} ${t.peopleWord})</h3>
-              <p class="text-xs text-slate-600 mb-3">📍 ${displayLocation}</p>
+              <h3 class="card-title">${translatedNeed} (${r.people} ${t.peopleWord})</h3>
+              <p class="card-loc">📍 ${displayLocation}</p>
 
-              <a href="${mapsUrl}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 text-xs font-semibold text-blue-600 hover:underline mb-4">
+              <a href="${mapsUrl}" target="_blank" rel="noopener noreferrer" class="map-link">
                 ${t.openMaps}
               </a>
             </div>
 
-            <div class="pt-3 border-t border-slate-100 flex items-center justify-between">
-              <div class="text-xs text-slate-500">
-                <p class="font-semibold text-slate-700">${displayName}</p>
-                <p>📞 ${r.phone} • ${displayTime}</p>
+            <div class="card-footer">
+              <div class="reporter-info">
+                <strong>${displayName}</strong>
+                <span>📞 ${r.phone} • ${displayTime}</span>
               </div>
 
               ${r.status === 'PENDING' ? `
-                <button onclick="markAsHelped('${r.id}')" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold px-3.5 py-2 rounded-lg transition">
+                <button onclick="markAsHelped('${r.id}')" class="help-btn">
                   ${t.markHelpedBtn}
                 </button>
               ` : ''}
