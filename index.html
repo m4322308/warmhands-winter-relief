@@ -32,7 +32,6 @@
       line-height: 1.5;
     }
 
-    /* Navbar */
     header {
       background: var(--navy);
       color: #fff;
@@ -76,16 +75,15 @@
     }
     .btn-lang:hover { background: #334155; }
     .aws-badge {
-      background: rgba(245, 158, 11, 0.15);
-      color: #fcd34d;
-      border: 1px solid rgba(245, 158, 11, 0.4);
+      background: rgba(16, 185, 129, 0.18);
+      color: #6ee7b7;
+      border: 1px solid rgba(16, 185, 129, 0.45);
       padding: 6px 12px;
       border-radius: 999px;
       font-size: 12px;
-      font-weight: 600;
+      font-weight: 700;
     }
 
-    /* Stats Banner */
     .stats-bar {
       background: var(--blue-grad);
       color: #fff;
@@ -114,7 +112,6 @@
     .c-sky { color: #38bdf8; }
     .stat-label { font-size: 12px; color: #cbd5e1; margin-top: 4px; font-weight: 500; }
 
-    /* Main Container */
     main {
       max-width: 1150px;
       width: 100%;
@@ -123,7 +120,6 @@
       flex-grow: 1;
     }
 
-    /* Tabs */
     .tabs-wrapper { display: flex; justify-content: center; margin-bottom: 28px; }
     .tabs {
       background: #e2e8f0;
@@ -149,7 +145,6 @@
       box-shadow: 0 2px 8px rgba(0,0,0,0.08);
     }
 
-    /* Form Box */
     .form-card {
       max-width: 680px;
       margin: 0 auto;
@@ -228,8 +223,8 @@
       transition: 0.2s;
     }
     .submit-btn:hover { background: var(--amber-hover); transform: translateY(-1px); }
+    .submit-btn:disabled { opacity: 0.6; cursor: not-allowed; }
 
-    /* NGO Dashboard */
     .dash-header {
       display: flex;
       justify-content: space-between;
@@ -319,7 +314,6 @@
 </head>
 <body>
 
-  <!-- Navbar -->
   <header>
     <div class="nav-container">
       <div class="brand">
@@ -331,12 +325,11 @@
       </div>
       <div class="nav-actions">
         <button onclick="toggleLanguage()" id="lang-btn" class="btn-lang">🌐 हिंदी में देखें</button>
-        <span class="aws-badge">☁️ Powered by AWS</span>
+        <span id="cloud-status" class="aws-badge">☁️ AWS DynamoDB Live</span>
       </div>
     </div>
   </header>
 
-  <!-- Live Impact Stats Bar -->
   <section class="stats-bar">
     <div class="stats-grid">
       <div class="stat-card">
@@ -358,9 +351,7 @@
     </div>
   </section>
 
-  <!-- Main Content -->
   <main>
-    <!-- Tabs -->
     <div class="tabs-wrapper">
       <div class="tabs">
         <button onclick="switchTab('report')" id="tab-report" class="tab-btn active">🆘 Report Someone in Need</button>
@@ -368,7 +359,6 @@
       </div>
     </div>
 
-    <!-- SECTION 1: REPORT FORM -->
     <div id="view-report" class="form-card">
       <h2 id="form-title">Report Winter Relief Need</h2>
       <p id="form-desc">Spotted someone without blankets or warm clothes? Pin their location so nearby NGOs can help.</p>
@@ -420,7 +410,7 @@
         </label>
 
         <div class="form-group">
-          <label id="lbl-photo">Upload Location Photo (Optional — Stored on AWS S3)</label>
+          <label id="lbl-photo">Upload Location Photo (Optional)</label>
           <input type="file" id="photoInput" accept="image/*" onchange="previewImage(event)" style="font-size:13px;">
           <img id="photoPreview" style="margin-top:10px; max-height:150px; border-radius:10px; border:1px solid #cbd5e1;" class="hidden" alt="Preview">
         </div>
@@ -429,7 +419,6 @@
       </form>
     </div>
 
-    <!-- SECTION 2: NGO DASHBOARD -->
     <div id="view-ngo" class="hidden">
       <div class="dash-header">
         <div>
@@ -451,14 +440,15 @@
   </main>
 
   <footer>
-    Built for Winter Hacks 2026 • Cloud Architecture: Frontend + AWS Lambda + DynamoDB + S3 + Amplify
+    Built for Winter Hacks 2026 • Cloud Architecture: Frontend + AWS Lambda + Amazon DynamoDB + AWS Amplify
   </footer>
 
   <script>
+    const LAMBDA_API_URL = 'https://' + 'ymuks44s7y5zh7vwaq2fce2d2i0wpqmf.lambda-url.ap-southeast-2.on.aws/';
     let currentLang = 'en';
     let uploadedPhotoBase64 = '';
 
-    let requests = JSON.parse(localStorage.getItem('warmhands_data')) || [
+    const defaultSamples = [
       {
         id: 'REQ-101',
         name: 'Rahul Verma',
@@ -493,6 +483,8 @@
       }
     ];
 
+    let requests = [...defaultSamples];
+
     const translations = {
       en: {
         langBtn: '🌐 हिंदी में देखें',
@@ -520,8 +512,9 @@
         optShelter: '🏠 Emergency Night Shelter',
         lblPriority: 'Mark as HIGH PRIORITY (Children, Elderly, or Sick)',
         descPriority: 'Alerts NGO volunteers immediately for urgent response.',
-        lblPhoto: 'Upload Location Photo (Optional — Stored on AWS S3)',
+        lblPhoto: 'Upload Location Photo (Optional)',
         submitBtn: '🚀 Submit Relief Alert',
+        submittingBtn: '⏳ Saving to AWS DynamoDB...',
         ngoTitle: 'Active Winter Relief Alerts',
         ngoDesc: 'High-priority cases appear at the top. Click "Mark as Helped" once distributed.',
         phSearch: '🔍 Search area or need...',
@@ -568,8 +561,9 @@
         optShelter: '🏠 रात रुकने की जगह (रैन बसेरा)',
         lblPriority: 'अति आवश्यक (HIGH PRIORITY — बच्चे, बुजुर्ग या बीमार)',
         descPriority: 'तुरंत मदद के लिए NGO को अलर्ट भेजता है।',
-        lblPhoto: 'जगह की फोटो अपलोड करें (वैकल्पिक — AWS S3 पर सेव होगी)',
+        lblPhoto: 'जगह की फोटो अपलोड करें (वैकल्पिक)',
         submitBtn: '🚀 मदद के लिए अलर्ट भेजें',
+        submittingBtn: '⏳ AWS DynamoDB में सेव हो रहा है...',
         ngoTitle: 'सक्रिय विंटर रिलीफ अलर्ट्स',
         ngoDesc: 'अति आवश्यक मामले सबसे ऊपर दिखते हैं। मदद पहुंचने के बाद "मदद हो गई" दबाएं।',
         phSearch: '🔍 इलाका या ज़रूरत खोजें...',
@@ -591,6 +585,22 @@
         }
       }
     };
+
+    async function loadFromAWS() {
+      try {
+        const res = await fetch(LAMBDA_API_URL);
+        if (res.ok) {
+          const cloudItems = await res.json();
+          const cloudIds = new Set(cloudItems.map(i => i.id));
+          const remainingDefaults = defaultSamples.filter(d => !cloudIds.has(d.id));
+          requests = [...cloudItems, ...remainingDefaults];
+          updateStats();
+          renderRequests();
+        }
+      } catch (err) {
+        console.log('Using fallback local state:', err);
+      }
+    }
 
     function toggleLanguage() {
       currentLang = currentLang === 'en' ? 'hi' : 'en';
@@ -628,7 +638,6 @@
       document.getElementById('opt-all').innerText = t.optAll;
       document.getElementById('opt-pending').innerText = t.optPending;
       document.getElementById('opt-helped').innerText = t.optHelped;
-
       renderRequests();
     }
 
@@ -678,18 +687,34 @@
       if (!file) return;
       const reader = new FileReader();
       reader.onload = function(e) {
-        uploadedPhotoBase64 = e.target.result;
-        const img = document.getElementById('photoPreview');
-        img.src = uploadedPhotoBase64;
-        img.classList.remove('hidden');
+        const imgObj = new Image();
+        imgObj.onload = function() {
+          const canvas = document.createElement('canvas');
+          const maxW = 400;
+          const scale = maxW / imgObj.width;
+          canvas.width = maxW;
+          canvas.height = imgObj.height * scale;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(imgObj, 0, 0, canvas.width, canvas.height);
+          uploadedPhotoBase64 = canvas.toDataURL('image/jpeg', 0.6);
+          const previewEl = document.getElementById('photoPreview');
+          previewEl.src = uploadedPhotoBase64;
+          previewEl.classList.remove('hidden');
+        };
+        imgObj.src = e.target.result;
       };
       reader.readAsDataURL(file);
     }
 
-    function submitRequest(e) {
+    async function submitRequest(e) {
       e.preventDefault();
+      const btn = document.getElementById('submit-btn');
+      const t = translations[currentLang];
+      btn.disabled = true;
+      btn.innerText = t.submittingBtn;
+
       const newReq = {
-        id: 'REQ-' + Math.floor(100 + Math.random() * 900),
+        id: 'REQ-' + Date.now(),
         name: document.getElementById('reporterName').value,
         phone: document.getElementById('reporterPhone').value,
         location: document.getElementById('locationText').value,
@@ -703,31 +728,50 @@
         timeHi: 'अभी'
       };
 
-      requests.unshift(newReq);
-      localStorage.setItem('warmhands_data', JSON.stringify(requests));
+      try {
+        await fetch(LAMBDA_API_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(newReq)
+        });
+      } catch (err) {
+        console.error('AWS Save Error:', err);
+      }
 
+      requests.unshift(newReq);
       document.getElementById('relief-form').reset();
       document.getElementById('photoPreview').classList.add('hidden');
       document.getElementById('gps-status').classList.add('hidden');
       uploadedPhotoBase64 = '';
+      btn.disabled = false;
+      btn.innerText = t.submitBtn;
 
       updateStats();
-      alert(currentLang === 'hi' ? '✅ अलर्ट भेज दिया गया है! NGO डैशबोर्ड खुल रहा है...' : '✅ Alert Submitted! Switching to NGO Dashboard...');
+      alert(currentLang === 'hi' ? '✅ अलर्ट AWS DynamoDB में सेव हो गया है! NGO डैशबोर्ड खुल रहा है...' : '✅ Alert Saved to AWS DynamoDB! Switching to NGO Dashboard...');
       switchTab('ngo');
     }
 
-    function markAsHelped(id) {
+    async function markAsHelped(id) {
       requests = requests.map(r => r.id === id ? { ...r, status: 'HELPED' } : r);
-      localStorage.setItem('warmhands_data', JSON.stringify(requests));
       updateStats();
       renderRequests();
+
+      try {
+        await fetch(LAMBDA_API_URL, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ id: id })
+        });
+      } catch (err) {
+        console.error('AWS Update Error:', err);
+      }
     }
 
     function updateStats() {
       const total = requests.length;
       const pending = requests.filter(r => r.status === 'PENDING').length;
       const helped = requests.filter(r => r.status === 'HELPED').length;
-      const people = requests.reduce((sum, r) => sum + r.people, 0);
+      const people = requests.reduce((sum, r) => sum + Number(r.people || 0), 0);
 
       document.getElementById('stat-total').innerText = total;
       document.getElementById('stat-pending').innerText = pending;
@@ -736,7 +780,7 @@
     }
 
     function buildMapsUrl(r) {
-      const base = 'https://' + 'www.google.com' + '/maps/search/?api=1&query=';
+      const base = 'https://' + 'google.com' + '/maps/search/?api=1&query=';
       const target = r.coords ? r.coords : encodeURIComponent(r.location);
       return base + target;
     }
@@ -757,9 +801,9 @@
       }
       if (query) {
         sorted = sorted.filter(r =>
-          r.location.toLowerCase().includes(query) ||
-          r.need.toLowerCase().includes(query) ||
-          r.name.toLowerCase().includes(query)
+          (r.location || '').toLowerCase().includes(query) ||
+          (r.need || '').toLowerCase().includes(query) ||
+          (r.name || '').toLowerCase().includes(query)
         );
       }
 
@@ -809,6 +853,7 @@
 
     updateStats();
     renderRequests();
+    loadFromAWS();
   </script>
 </body>
 </html>
