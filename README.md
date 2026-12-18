@@ -1,6 +1,6 @@
  # WarmHands: Community-Driven Winter Relief Coordination Platform
 
-**Live Application:** http://amazonaws.com
+**Live Application:** http://warmhands-winter-relief-mk.s3-website-us-east-1.amazonaws.com/
 
 WarmHands is a cloud-native, bilingual (English & Hindi) web platform built for **Winter Hacks 2026** to connect everyday citizens with local NGO volunteers during harsh winter conditions. When someone spots individuals outdoors without warm clothing or blankets, they can submit a geo-tagged alert in seconds, allowing nearby relief teams to prioritize and respond quickly.
 
